@@ -1,11 +1,17 @@
-from flask import Flask, render_template, request
+from flask import Flask,render_template, request
 import sqlite3
+import os
+
+database_url = os.environ.get("DATABASE_URL")
 
 app = Flask(__name__)
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DATABASE = os.path.join(BASE_DIR, "data.db")
+
 # Create database
 def init_db():
-    conn = sqlite3.connect("data.db")
+    conn = sqlite3.connect(DATABASE)
     c = conn.cursor()
     c.execute("""
         CREATE TABLE IF NOT EXISTS users (
