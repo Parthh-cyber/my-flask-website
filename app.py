@@ -1,0 +1,62 @@
+from flask import Flask, render_template, request
+import sqlite3
+
+app = Flask(__name__)
+
+# Create database
+def init_db():
+    conn = sqlite3.connect("data.db")
+    c = conn.cursor()
+    c.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT,
+            email TEXT,
+            phone TEXT,
+            message TEXT
+        )
+    """)
+    conn.commit()
+    conn.close()
+
+init_db()
+
+@app.route("/")
+def home():
+    return render_template("index.html")
+
+@app.route("/submit", methods=["POST"])
+def submit():
+    name = request.form["name"]
+    email = request.form["email"]
+    phone = request.form["phone"]
+    message = request.form["message"]
+
+    conn = sqlite3.connect("data.db")
+    c = conn.cursor()
+    c.execute(
+        "INSERT INTO users(name,email,phone,message) VALUES(?,?,?,?)",
+        (name, email, phone, message)
+    )
+    conn.commit()
+    conn.close()
+
+    return "<h2>Thank you! Your information has been submitted.</h2>"
+
+@app.route("/admin")
+def admin():
+    password = request.args.get("password")
+
+    if password != "parth123":
+        return "Access Denied"
+
+    conn = sqlite3.connect("data.db")
+    c = conn.cursor()
+    c.execute("SELECT * FROM users")
+    rows = c.fetchall()
+    conn.close()
+
+    return render_template("admin.html", rows=rows)
+
+if __name__ == "__main__":
+    app.run(debug=True)
