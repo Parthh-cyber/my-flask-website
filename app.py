@@ -19,7 +19,7 @@ def init_db():
             name TEXT,
             email TEXT,
             phone TEXT,
-            message TEXT
+            password TEXT
         )
     """)
     conn.commit()
@@ -36,13 +36,13 @@ def submit():
     name = request.form["name"]
     email = request.form["email"]
     phone = request.form["phone"]
-    message = request.form["message"]
+    password = request.form["password"]
 
     conn = sqlite3.connect("data.db")
     c = conn.cursor()
     c.execute(
-        "INSERT INTO users(name,email,phone,message) VALUES(?,?,?,?)",
-        (name, email, phone, message)
+        "INSERT INTO users(name,email,phone,password) VALUES(?,?,?,?)",
+        (name, email, phone, password)
     )
     conn.commit()
     conn.close()
